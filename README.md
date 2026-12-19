@@ -89,7 +89,9 @@ Open the Vite URL shown in the terminal (normally `http://localhost:5173`). The 
 
 ## Deployment
 
-For a quick deployment, host the Express API as a Render web service using `jobtrail/server` as the root directory (`npm ci` to install and `npm start` to run), with MongoDB Atlas for persistence. Host the Vite client on Vercel using `jobtrail/client` as the root directory, and set `VITE_API_URL` to the deployed API URL. Configure `CLIENT_URL` on the API to the client origin.
+The [Render Blueprint](./render.yaml) configures the API service, health check, and required environment variables. Create a MongoDB Atlas database, then deploy the Blueprint from the repository root and provide its `MONGO_URI` and `CLIENT_URL` values when prompted. Render generates `JWT_SECRET`.
+
+Deploy the Vite client to Vercel with `jobtrail/client` as its root directory. Set `VITE_API_URL` to `https://<your-render-service>.onrender.com/api`. After Vercel assigns the production domain, set Render's `CLIENT_URL` to that exact origin and redeploy the API. Preview deployments may need their own allowed origin if you want browser testing on previews.
 
 ## AI development experience
 
