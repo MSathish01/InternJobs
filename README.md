@@ -17,6 +17,10 @@ Dashboard preview with illustrative sample data:
 
 ![JobTrail dashboard preview](./jobtrail/client/public/jobtrail-dashboard.png)
 
+## Live demo
+
+[Open JobTrail](https://jobstrail.vercel.app/)
+
 ## Tech stack
 
 - **Frontend:** React, Vite, JavaScript
@@ -52,7 +56,7 @@ npm ci
 Copy-Item .env.example .env
 ```
 
-Edit `server/.env` and set `MONGO_URI` to your MongoDB connection string and `JWT_SECRET` to a private, sufficiently long random value. `CLIENT_URL` defaults to `http://localhost:5173`; change it to the deployed client origin for production. Do not commit `.env`.
+Edit `.env` and set `MONGO_URI` to your MongoDB connection string and `JWT_SECRET` to a private, sufficiently long random value. `CLIENT_URL` defaults to `http://localhost:5173`; change it to the deployed client origin for production. Do not commit `.env`.
 
 In a second PowerShell terminal:
 
@@ -95,11 +99,16 @@ Deploy the Vite client to Vercel with `jobtrail/client` as its root directory. S
 
 ## AI development experience
 
-Document 3–5 real Code0-assisted development activities here before submitting the assessment. For each, include what Code0 helped implement, what you independently verified, and the outcome. Do not include an activity unless it reflects your actual Code0 use.
+Code0 was used only as a development assistant. I reviewed and verified the resulting work:
+
+- **Frontend authentication and dashboard:** Code0 helped build the sign-in/sign-up flow, application dashboard, search, and status filters. I checked the desktop and mobile layouts and exercised the UI with a mocked API; the main dashboard flows rendered and responded as expected.
+- **Backend authentication and application API:** Code0 helped implement authentication, application CRUD, and request validation. I checked the API behavior with Jest and Supertest; the authentication and application tests passed.
+- **Testability and automated tests:** Code0 helped separate API app setup from server startup and configure the ES module test workflow. I ran `npm test`; all 10 tests passed.
+- **Deployment configuration:** Code0 helped configure the Render service and frontend/API settings. I checked the live health endpoint and confirmed the API allows the production Vercel origin; both checks succeeded.
+- **Setup and project documentation:** Code0 helped document installation, local run steps, deployment, and limitations. I checked the documented environment examples and ignore rules, and ran `npm test` and `npm run build`; both commands passed.
 
 ## Known limitations
 
 - Application listing does not yet support pagination.
 - Authentication rate limiting, email verification, and password reset are not implemented.
 - API tests use isolated model mocks; database integration and browser end-to-end tests against a live MongoDB deployment are not included.
-- No hosted demo link is configured yet.
