@@ -13,6 +13,9 @@ router.post('/', createApplication);
 // Get all applications (with filters)
 router.get('/', getApplications);
 
+// Get stats summary
+router.get('/stats/summary', getStatsSummary);
+
 // Get single application
 router.get('/:id', getApplication);
 
@@ -21,8 +24,5 @@ router.put('/:id', updateApplication);
 
 // Delete application
 router.delete('/:id', deleteApplication);
-
-// Get stats summary
-router.get('/stats/summary', getStatsSummary);
 
 export default router;

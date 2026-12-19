@@ -1,12 +1,56 @@
+import mongoose from 'mongoose';
 import { Application } from '../models/Application.js';
-import { User } from '../models/User.js';
-import { validate } from '../middleware/validate.js';
+
+const applicationStatuses = ['Applied', 'Interview', 'Offer', 'Rejected'];
+const applicationFields = ['company', 'role', 'status', 'jobLink', 'notes'];
+
+const validateApplication = (body, partial = false) => {
+  if (!body || typeof body !== 'object' || Array.isArray(body)) {
+    return [{ field: 'body', message: 'Request body must be an object' }];
+  }
+
+  const errors = [];
+  const unexpectedFields = Object.keys(body).filter((field) => !applicationFields.includes(field));
+  unexpectedFields.forEach((field) => {
+    errors.push({ field, message: 'This field cannot be changed' });
+  });
+
+  if (partial && Object.keys(body).length === 0) {
+    errors.push({ field: 'body', message: 'Provide at least one field to update' });
+  }
+
+  for (const field of ['company', 'role']) {
+    const value = body[field];
+    if (partial && value === undefined) continue;
+    if (typeof value !== 'string' || value.trim().length === 0 || value.trim().length > 100) {
+      errors.push({ field, message: `${field} is required and must be at most 100 characters` });
+    }
+  }
+
+  if (body.status !== undefined && !applicationStatuses.includes(body.status)) {
+    errors.push({ field: 'status', message: 'Status must be Applied, Interview, Offer, or Rejected' });
+  }
+  if (body.jobLink !== undefined && body.jobLink !== '') {
+    try {
+      const link = new URL(body.jobLink);
+      if (!['http:', 'https:'].includes(link.protocol)) throw new Error('Unsupported protocol');
+    } catch {
+      errors.push({ field: 'jobLink', message: 'Job link must be a valid HTTP or HTTPS URL' });
+    }
+  }
+  if (body.notes !== undefined && typeof body.notes !== 'string') {
+    errors.push({ field: 'notes', message: 'Notes must be text' });
+  }
+  return errors;
+};
 
 // POST /api/applications
 export const createApplication = async (req, res) => {
   try {
-    // Validate input
-    await validate(req.body);
+    const errors = validateApplication(req.body);
+    if (errors.length) {
+      return res.status(400).json({ success: false, message: 'Validation failed', errors });
+    }
     const { company, role, status, jobLink, notes } = req.body;
     
     // Check if user is authenticated
@@ -16,8 +60,8 @@ export const createApplication = async (req, res) => {
     
     const application = new Application({
       user: req.userId,
-      company,
-      role,
+      company: company.trim(),
+      role: role.trim(),
       status: status || 'Applied',
       jobLink,
       notes,
@@ -30,7 +74,8 @@ export const createApplication = async (req, res) => {
     res.status(201).json({ success: true, data: application });
   } catch (err) {
     console.error('Create application error:', err);
-    res.status(500).json({ success: false, message: err.message, errors: [] });
+    const statusCode = err.name === 'ValidationError' ? 400 : 500;
+    res.status(statusCode).json({ success: false, message: err.message, errors: [] });
   }
 };
 
@@ -51,9 +96,7 @@ export const getApplications = async (req, res) => {
     const applications = await Application.find({
       ...query,
       user: userId
-    }).sort([
-      [sort === 'oldest' ? '-appliedDate' : 'appliedDate']
-    ]);
+    }).sort({ appliedDate: sort === 'oldest' ? 1 : -1 });
     
     res.json({ success: true, data: applications });
   } catch (err) {
@@ -99,24 +142,27 @@ export const updateApplication = async (req, res) => {
       return res.status(404).json({ success: false, message: 'Application not found' });
     }
     
-    // Validate input
-    await validate(req.body);
+    const errors = validateApplication(req.body, true);
+    if (errors.length) {
+      return res.status(400).json({ success: false, message: 'Validation failed', errors });
+    }
     
     const { company, role, status, jobLink, notes } = req.body;
     
     // Update fields
-    application.company = company || application.company;
-    application.role = role || application.role;
-    application.status = status || application.status;
-    application.jobLink = jobLink || application.jobLink;
-    application.notes = notes || application.notes;
+    if (company !== undefined) application.company = company.trim();
+    if (role !== undefined) application.role = role.trim();
+    if (status !== undefined) application.status = status;
+    if (jobLink !== undefined) application.jobLink = jobLink;
+    if (notes !== undefined) application.notes = notes;
     application.updatedAt = new Date();
     
     await application.save();
     res.json({ success: true, data: application });
   } catch (err) {
     console.error('Update application error:', err);
-    res.status(500).json({ success: false, message: err.message, errors: [] });
+    const statusCode = err.name === 'ValidationError' ? 400 : 500;
+    res.status(statusCode).json({ success: false, message: err.message, errors: [] });
   }
 };
 
@@ -151,7 +197,7 @@ export const getStatsSummary = async (req, res) => {
     
     const stats = await Application.aggregate([
       {
-        $match: { user: mongoose.Types.ObjectId(userId) }
+        $match: { user: new mongoose.Types.ObjectId(userId) }
       },
       {
         $group: {
@@ -170,7 +216,7 @@ export const getStatsSummary = async (req, res) => {
     
     // Create summary object with all statuses
     const summary = {
-      total: await Application.countDocuments({ user: mongoose.Types.ObjectId(userId) }),
+      total: await Application.countDocuments({ user: new mongoose.Types.ObjectId(userId) }),
       Applied: 0,
       Interview: 0,
       Offer: 0,

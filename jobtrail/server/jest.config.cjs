@@ -5,6 +5,8 @@ module.exports = {
   collectCoverageFrom: [
     '**/*.js',
     '!**/node_modules/**',
+    '!**/coverage/**',
+    '!**/dist/**',
     '!**/tests/**',
     '!jest.config.js',
   ],

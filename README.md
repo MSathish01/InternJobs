@@ -1,76 +1,103 @@
 # JobTrail
 
-JobTrail is a Node.js API for tracking internship applications. Users can register, sign in, and manage their applications and application statuses.
+JobTrail is a MERN application for keeping an internship search organized. Candidates can track applications and see each opportunity's status in one dashboard.
 
 ## Features
 
-- Account registration and JWT-based login
-- Protected current-user endpoint
-- Create, list, filter, inspect, update, and delete application records
-- Application fields for company, role, status, job link, notes, and applied date
-- JSON health endpoint at `/api/health`
+- Register and sign in with JWT authentication
+- Create, view, edit, and delete application records
+- Track company, role, status, job link, and notes
+- Search applications by company or role and filter by status
+- Dashboard summary for applications, interviews, and offers
+- Responsive layout for desktop and mobile
+
+## Screenshots
+
+Dashboard preview with illustrative sample data:
+
+![JobTrail dashboard preview](./jobtrail/client/public/jobtrail-dashboard.png)
 
 ## Tech stack
 
-- Node.js (ES modules)
-- Express
-- MongoDB with Mongoose
-- JWT authentication and bcryptjs password hashing
-- Jest and Supertest
+- **Frontend:** React, Vite, JavaScript
+- **Backend:** Node.js, Express
+- **Database:** MongoDB with Mongoose
+- **Authentication:** JWT and bcryptjs
+- **Testing:** Jest and Supertest for the API; Vite production build and a browser smoke test with a mocked API for the client
 
 ## Architecture
 
 ```mermaid
 flowchart LR
-  Client --> Routes[Express routes]
-  Routes --> Middleware[Authentication and error middleware]
+  Browser[React client] -->|JSON + Bearer token| API[Express API]
+  API --> Routes[Routes and auth middleware]
   Routes --> Controllers
   Controllers --> Models[Mongoose models]
   Models --> MongoDB[(MongoDB)]
 ```
 
-The backend lives in `jobtrail/server`. `app.js` configures the Express API without starting external services; `server.js` starts the database connection and HTTP listener when run as a program. Route handlers call controllers, which use Mongoose models for persistence.
+The React app is in `jobtrail/client`; the REST API is in `jobtrail/server`. The client calls the API with JSON requests and a Bearer token. Express routes authenticate protected requests, controllers validate input, and Mongoose persists users and applications.
 
 ## Setup and install
 
-Prerequisites: Node.js 18 or newer, npm, and a MongoDB instance (local or MongoDB Atlas).
-
-In PowerShell, clone the public repository, install dependencies, and create your local environment file:
+Prerequisites: Node.js 22.12 or newer, npm, and an available MongoDB instance (local or MongoDB Atlas).
 
 ```powershell
 git clone https://github.com/MSathish01/InternJobs.git
-Set-Location InternJobs\jobtrail\server
-npm install
+Set-Location InternJobs\jobtrail
+
+# Install the API dependencies and configure its environment
+Set-Location server
+npm ci
 Copy-Item .env.example .env
 ```
 
-Edit `.env` and set `MONGO_URI` to your MongoDB connection string and `JWT_SECRET` to a private, sufficiently long random value. `.env` is local-only; do not commit it.
+Edit `server/.env` and set `MONGO_URI` to your MongoDB connection string and `JWT_SECRET` to a private, sufficiently long random value. `CLIENT_URL` defaults to `http://localhost:5173`; change it to the deployed client origin for production. Do not commit `.env`.
 
-## Run
+In a second PowerShell terminal:
 
-From `InternJobs\jobtrail\server`:
+```powershell
+Set-Location InternJobs\jobtrail\client
+npm ci
+Copy-Item .env.example .env
+```
+
+The client `.env` defaults to `VITE_API_URL=http://localhost:5000/api`. Change it to the deployed API base URL when hosting the frontend.
+
+## Run and test
+
+From the repository root, run the API test suite and build the client:
 
 ```powershell
 npm test
+npm run build
+```
+
+Start the API from `InternJobs\jobtrail\server`:
+
+```powershell
 npm run dev
 ```
 
-The API listens on port `5000` by default. Set `PORT` in `.env` to override it. The health endpoint can be used as a quick demo:
+Start the frontend from `InternJobs\jobtrail\client` in another terminal:
 
-```text
-GET http://localhost:5000/api/health
-→ {"success":true}
+```powershell
+npm run dev
 ```
 
-Example authentication endpoints are `POST /api/auth/register`, `POST /api/auth/login`, and `GET /api/auth/me` (Bearer token required). Application endpoints are under `/api/applications` and require a Bearer token.
+Open the Vite URL shown in the terminal (normally `http://localhost:5173`). The API listens on port `5000` by default, and `GET http://localhost:5000/api/health` returns `{"success":true}`. The API tests use isolated model mocks and do not require a live MongoDB instance; running the application itself does require MongoDB.
+
+## Deployment
+
+For a quick deployment, host the Express API as a Render web service using `jobtrail/server` as the root directory (`npm ci` to install and `npm start` to run), with MongoDB Atlas for persistence. Host the Vite client on Vercel using `jobtrail/client` as the root directory, and set `VITE_API_URL` to the deployed API URL. Configure `CLIENT_URL` on the API to the client origin.
 
 ## AI development experience
 
-This repository includes [`code0_master_prompt.md`](./code0_master_prompt.md), a project context prompt intended for Code0. It records the project outline and suggested workflows, but it does not contain a Code0 session history or verifiable task outcomes. No specific Code0 task claims are made here rather than presenting unverified work as fact.
+Document 3–5 real Code0-assisted development activities here before submitting the assessment. For each, include what Code0 helped implement, what you independently verified, and the outcome. Do not include an activity unless it reflects your actual Code0 use.
 
 ## Known limitations
 
-- This checkout contains the API backend only; no frontend or UI screenshots are included.
-- Application listing supports status, company search, and sort query parameters, but does not yet support pagination.
-- MongoDB is required for registration, login, and application persistence; the automated tests use an isolated in-memory model mock and do not test MongoDB connectivity.
-- Authentication rate limiting and email verification are not implemented.
+- Application listing does not yet support pagination.
+- Authentication rate limiting, email verification, and password reset are not implemented.
+- API tests use isolated model mocks; database integration and browser end-to-end tests against a live MongoDB deployment are not included.
+- No hosted demo link is configured yet.

@@ -1,10 +1,7 @@
-import dotenv from 'dotenv';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import connectDB from './config/db.js';
 import app from './app.js';
-
-dotenv.config();
 
 export default app;
 

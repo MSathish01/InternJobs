@@ -62,6 +62,17 @@ describe('Auth Routes', () => {
     expect(response.body.data.user).not.toHaveProperty('password');
   });
 
+  it('validates registration fields before creating an account', async () => {
+    const response = await request(app)
+      .post('/api/auth/register')
+      .send({ name: 'A', email: 'not-an-email', password: '123' });
+
+    expect(response.statusCode).toBe(400);
+    expect(response.body.errors.map((error) => error.field)).toEqual(
+      expect.arrayContaining(['name', 'email', 'password'])
+    );
+  });
+
   it('logs in with valid credentials and rejects an invalid password', async () => {
     await request(app)
       .post('/api/auth/register')
