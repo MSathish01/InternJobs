@@ -1,5 +1,6 @@
 node_modules
+server/coverage/
 .env
-.env.example
+!.env.example
 .DS_Store
 Thumbs.db

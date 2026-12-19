@@ -7,8 +7,6 @@ import { generateToken } from '../utils/generateToken.js';
 export const register = async (req, res) => {
   try {
     const { name, email, password } = req.body;
-    // Validate input
-    await validate(req.body);
     const userExists = await User.findOne({ email });
     if (userExists) {
       return res.status(409).json({

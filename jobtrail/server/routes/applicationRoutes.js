@@ -1,7 +1,6 @@
 import expressRouter from 'express';
 import { createApplication, getApplications, getApplication, updateApplication, deleteApplication, getStatsSummary } from '../controllers/applicationController.js';
 import { authenticate } from '../middleware/authMiddleware.js';
-import validate from '../middleware/validate.js';
 
 const router = expressRouter();
 

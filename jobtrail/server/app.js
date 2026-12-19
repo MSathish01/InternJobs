@@ -1,22 +1,24 @@
 import express from 'express';
 import cors from 'cors';
-import { authenticate } from './middleware/authMiddleware.js';
-import validate from './middleware/validate.js';
+import errorHandler from './middleware/errorHandler.js';
+import authRoutes from './routes/authRoutes.js';
+import applicationRoutes from './routes/applicationRoutes.js';
 
 const app = express();
-
-// Global middleware
 app.use(cors());
 app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
 
-// Auth middleware: verify JWT and attach req.user
-app.use(require('./middleware/authMiddleware.js'));
+app.get('/api/health', (req, res) => {
+  res.json({ success: true });
+});
 
-// Validation middleware: returns 400 with all errors collected
-app.use(require('./middleware/validate.js'));
+app.use('/api/auth', authRoutes);
+app.use('/api/applications', applicationRoutes);
+app.use(errorHandler);
 
-// Routes
-// authRoutes will be mounted at /api/auth
-// applicationRoutes will be mounted at /api/applications
+app.use((req, res) => {
+  res.status(404).json({ success: false, message: 'Not Found', errors: [] });
+});
 
 export default app;
